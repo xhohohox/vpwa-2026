@@ -9,7 +9,25 @@ export async function loadChannels() {
     api('/users')
   ])
   channels.splice(0, channels.length, ...myChannels)
-  users.splice(0, users.length, ...otherUsers)
+
+  // Sync user list structure only. Status is owned exclusively by receiveStatus()
+  // (websocket event) after the initial seed, so refreshes never overwrite it.
+  for (const user of otherUsers) {
+    const existing = users.find(entry => entry.nickName === user.nickName)
+    if (!existing) {
+      users.push({ nickName: user.nickName, status: user.status })
+    }
+  }
+  for (let i = users.length - 1; i >= 0; i--) {
+    if (!otherUsers.some(user => user.nickName === users[i].nickName)) users.splice(i, 1)
+  }
+}
+
+// Live status update pushed over websocket (like typing/message events).
+export function receiveStatus({ nickName, status }) {
+  const user = users.find(entry => entry.nickName === nickName)
+  if (user) user.status = status
+  else users.push({ nickName, status })
 }
 
 const channelPath = name => `/channels/${encodeURIComponent(name)}`

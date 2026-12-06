@@ -172,10 +172,10 @@ const nick = currentUser.nickName
 const isMyAdmin = computed(() => props.channel.owner === nick)
 const isMember = computed(() => props.channel.members.includes(nick))
 
-const statusOf = member =>
-  member === currentUser.nickName
-    ? currentUser.status
-    : (users.find(user => user.nickName === member)?.status ?? 'offline')
+const statusOf = member => {
+  if (member === currentUser.nickName) return currentUser.status
+  return users.find(user => user.nickName === member)?.status || 'online'
+}
 
 // an admin invites in any channel, a plain member only in a public one
 const canInvite = computed(

@@ -5,7 +5,7 @@
 import { reactive } from 'vue'
 import { Socket } from '@rlanz/socket/client'
 import { SERVER_URL, getToken } from '@/services/api.js'
-import { loadChannels } from '@/services/channels.js'
+import { loadChannels, receiveStatus } from '@/services/channels.js'
 import { receiveMessage } from '@/services/messages.js'
 import { receiveTyping } from '@/services/typing.js'
 import { currentUser } from '@/data/mock.js'
@@ -35,6 +35,7 @@ export async function connectSocket() {
   mine = socket.channel(`users/${currentUser.id}`)
   mine.listen('message', receiveMessage)
   mine.listen('typing', receiveTyping)
+  mine.listen('status', receiveStatus)
 
   const updates = socket.channel('updates')
   updates.listen('refresh', refresh)

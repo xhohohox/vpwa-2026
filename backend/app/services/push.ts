@@ -18,3 +18,8 @@ export function pushTyping(
 ) {
   socket.to(`users/${user.id}`).emit('typing', typing)
 }
+
+// a user changed status, people who share a channel with them should see it live
+export function pushStatus(user: User, status: { nickName: string; status: string }) {
+  socket.to(`users/${user.id}`).emit('status', status)
+}

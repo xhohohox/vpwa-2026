@@ -46,10 +46,10 @@ const props = defineProps({
 })
 
 // My status comes from my settings, the others from the user list
-const statusOf = nick =>
-  nick === currentUser.nickName
-    ? currentUser.status
-    : (users.find(user => user.nickName === nick)?.status ?? 'offline')
+const statusOf = nick => {
+  if (nick === currentUser.nickName) return currentUser.status
+  return users.find(user => user.nickName === nick)?.status || 'online'
+}
 
 // Members of the channel and the users invited to it (use case 10)
 const members = computed(() => {
