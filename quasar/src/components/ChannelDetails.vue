@@ -48,8 +48,14 @@
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label>
-              {{ member }}
+            <q-item-label class="row items-center no-wrap">
+              <q-icon
+                name="circle"
+                :color="statusColor(statusOf(member))"
+                size="10px"
+                class="q-mr-xs"
+              />
+              <span>{{ member }}</span>
               <q-badge
                 v-if="member === channel.owner"
                 color="amber-8"
@@ -140,7 +146,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useQuasar } from 'quasar'
-import { currentUser } from '@/data/mock.js'
+import { currentUser, users } from '@/data/mock.js'
 import { kickVotesRequired } from '@/data/channels.js'
 import {
   leaveChannel,
@@ -149,6 +155,7 @@ import {
   kickUser
 } from '@/services/channels.js'
 import { errorText } from '@/services/api.js'
+import { statusColor } from '@/utils/status.js'
 import UserSelect from '@/components/UserSelect.vue'
 
 const props = defineProps({
@@ -164,6 +171,11 @@ const invitees = ref([])
 const nick = currentUser.nickName
 const isMyAdmin = computed(() => props.channel.owner === nick)
 const isMember = computed(() => props.channel.members.includes(nick))
+
+const statusOf = member =>
+  member === currentUser.nickName
+    ? currentUser.status
+    : (users.find(user => user.nickName === member)?.status ?? 'offline')
 
 // an admin invites in any channel, a plain member only in a public one
 const canInvite = computed(
