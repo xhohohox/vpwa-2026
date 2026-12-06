@@ -2,7 +2,7 @@
   "name": "quasar",
   "version": "0.0.1",
   "private": true,
-  "description": "A Quasar Project",
+  "description": "Text chat in IRC (Slack) style",
   "keywords": [
     "quasar",
     "quasar-app",
@@ -38,5 +38,5 @@
   "engines": {
     "node": ">= 26 || ^24 || ^22.12"
   },
-  "productName": "Quasar App"
+  "productName": "VPWA Chat"
 }

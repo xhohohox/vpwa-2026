@@ -25,13 +25,16 @@ npm install
 From `quasar/`:
 
 ```bash
-npm run dev                 # SPA dev server
-npm run build               # SPA build  -> dist/spa
+npm run dev                 # SPA dev server  -> http://localhost:9000
+npm run build               # SPA build       -> dist/spa
 
-npx quasar mode add pwa     # enable PWA once
-npx quasar dev -m pwa       # PWA dev server
-npx quasar build -m pwa     # PWA build  -> dist/pwa
+npx quasar dev -m pwa       # PWA dev server  -> http://localhost:9200
+npx quasar build -m pwa     # PWA build       -> dist/pwa
 ```
+
+PWA mode is already added in `quasar/src-pwa/` (manifest, service worker
+registration and its own packages, which the first PWA run installs). The app
+can be installed from the address bar of Chrome or Edge.
 
 ## Run backend (API)
 
