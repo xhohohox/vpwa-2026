@@ -18,7 +18,7 @@
             outlined
             autofocus
             lazy-rules
-            :rules="[required, noSpaces, isUnique]"
+            :rules="[required, channelName, isUnique]"
           />
           <q-toggle v-model="isPrivate" label="Private channel" />
           <div class="text-caption text-grey-7">
@@ -51,7 +51,8 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { channels } from '@/data/mock.js'
-import { required, noSpaces } from '@/utils/validation.js'
+import { channelRoute } from '@/data/channels.js'
+import { required, channelName } from '@/utils/validation.js'
 import { joinChannel, inviteUser } from '@/services/channels.js'
 import { errorText } from '@/services/api.js'
 import UserSelect from '@/components/UserSelect.vue'
@@ -87,7 +88,7 @@ async function create() {
   } finally {
     loading.value = false
   }
-  router.push(`/channels/${name.value}`)
+  router.push(channelRoute(name.value))
 
   model.value = false
   name.value = ''

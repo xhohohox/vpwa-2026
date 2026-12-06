@@ -1,11 +1,21 @@
-import vine from '@vinejs/vine'
+import vine, { SimpleMessagesProvider } from '@vinejs/vine'
 
 /**
- * /join channelName [private] (use case 4), the name is one word like in the command
+ * /join channelName [private] (use case 4), the name is one word like in the command.
+ * It is a part of the address of the channel (#/channels/name), so only letters,
+ * numbers, - and _ (a # or ? would break the address)
  */
 export const joinValidator = vine.create({
-  name: vine.string().trim().maxLength(50).regex(/^\S+$/),
+  name: vine
+    .string()
+    .trim()
+    .maxLength(50)
+    .regex(/^[\p{L}\p{N}_-]+$/u),
   private: vine.boolean().optional(),
+})
+// https://vinejs.dev/docs/custom_error_messages
+joinValidator.messagesProvider = new SimpleMessagesProvider({
+  'name.regex': 'A channel name can have only letters, numbers, - and _',
 })
 
 /**

@@ -100,7 +100,7 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { currentUser, channels } from '@/data/mock.js'
-import { nextChannelPath } from '@/data/channels.js'
+import { channelRoute, nextChannelPath } from '@/data/channels.js'
 import {
   acceptInvitation,
   leaveChannel,
@@ -169,7 +169,7 @@ async function save(action) {
 
 async function accept(channel) {
   if (await save(() => acceptInvitation(channel.name))) {
-    router.push(`/channels/${channel.name}`)
+    router.push(channelRoute(channel.name))
   }
 }
 
@@ -180,7 +180,7 @@ function decline(channel) {
 // Clicking a channel opens it; an invitation has to be accepted first
 function open(channel) {
   if (isInvited(channel)) return
-  router.push(`/channels/${channel.name}`)
+  router.push(channelRoute(channel.name))
 }
 
 // --- Leave / delete ---

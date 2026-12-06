@@ -98,8 +98,9 @@ export async function runCommand(input, openChannelName) {
   }
 }
 
-// /join channelName [private]
-async function join(name, isPrivate) {
+// /join channelName [private], "/join #general" (IRC style) means general
+async function join(input, isPrivate) {
+  const name = input?.replace(/^#/, '')
   if (!name) return fail('Usage: /join channelName [private]')
 
   const { result } = await joinChannel(name, isPrivate)
