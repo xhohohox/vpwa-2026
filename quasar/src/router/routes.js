@@ -17,7 +17,9 @@ const routes = [
       { path: 'login', component: () => import('@/pages/LoginPage.vue') },
       { path: 'register', component: () => import('@/pages/RegisterPage.vue') }
     ]
-  }
+  },
+  // an unknown address (e.g. a broken channel link) goes back to the app
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
 export default routes

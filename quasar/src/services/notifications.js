@@ -3,6 +3,7 @@
 // https://developer.mozilla.org/en-US/docs/Web/API/Notification
 import { AppVisibility } from 'quasar'
 import { currentUser, channels } from '@/data/mock.js'
+import { channelRoute } from '@/data/channels.js'
 
 const PREVIEW_LENGTH = 80
 
@@ -62,6 +63,6 @@ export function notifyMessage(message) {
 
   notification.onclick = () => {
     window.focus()
-    router.push(`/channels/${message.channel}`)
+    router.push(channelRoute(message.channel))
   }
 }

@@ -173,7 +173,7 @@ import MembersDialog from '@/components/MembersDialog.vue'
 import TypingIndicator from '@/components/TypingIndicator.vue'
 import { currentUser, channels, users } from '@/data/mock.js'
 import { runCommand, matchCommands } from '@/data/commands.js'
-import { nextChannelPath } from '@/data/channels.js'
+import { channelRoute, nextChannelPath } from '@/data/channels.js'
 import { fuzzyMatch } from '@/utils/fuzzy.js'
 import { statusOptions } from '@/utils/status.js'
 import { logout, updateSettings } from '@/services/auth.js'
@@ -365,6 +365,16 @@ async function send() {
     return
   }
 
+  // Offline (use case 9): new messages are not pushed to me and I cannot send
+  // any either, the text waits in the command line (commands still work)
+  if (currentUser.status === 'offline') {
+    $q.notify({
+      type: 'warning',
+      message: 'You are offline, go online to send messages'
+    })
+    return
+  }
+
   // a message that was not sent stays in the command line to try again
   draft.value = ''
   try {
@@ -391,7 +401,7 @@ async function runAndShow(text) {
   }
   // https://quasar.dev/quasar-plugins/notify
   $q.notify({ type: 'positive', message: result.text })
-  if (result.open) router.push(`/channels/${result.open}`)
+  if (result.open) router.push(channelRoute(result.open))
   if (result.leftChannel) router.push(nextChannelPath())
 }
 </script>

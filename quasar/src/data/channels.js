@@ -7,10 +7,14 @@ export function kickVotesRequired() {
   return 3
 }
 
+// The address of a channel in the app. The name is encoded, so a character
+// like # or ? in an older channel name cannot break the address.
+export const channelRoute = name => `/channels/${encodeURIComponent(name)}`
+
 // Where to go when the open channel disappeared (closed or left)
 export function nextChannelPath() {
   const next = channels.find(channel =>
     channel.members.includes(currentUser.nickName)
   )
-  return next ? `/channels/${next.name}` : '/'
+  return next ? channelRoute(next.name) : '/'
 }

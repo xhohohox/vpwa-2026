@@ -67,10 +67,12 @@ const hasOlder = ref(false)
 
 const scrollToBottom = () => window.scrollTo(0, document.body.scrollHeight)
 
-// Every opened channel starts with the newest page from the server
+// Every opened channel starts with the newest page from the server. The open
+// channel loads also when I become its member (/join, accepted invitation),
+// because the address stays the same and only the membership changes.
 watch(
-  () => route.params.name,
-  async name => {
+  [() => route.params.name, () => isMember(route.params.name)],
+  async ([name]) => {
     messages.splice(0)
     loaded.value = false
     hasOlder.value = false
@@ -119,7 +121,12 @@ async function loadMissed() {
   const name = route.params.name
   if (!loaded.value || !isMember(name) || currentUser.status === 'offline')
     return
-  const newest = channelMessages.value.at(-1)
+  // the newest message from someone else; my own one may have come from the
+  // reply to my request while the websocket was down, so the ones before it
+  // would be skipped
+  const newest = channelMessages.value.findLast(
+    message => message.author !== currentUser.nickName
+  )
   try {
     const newer = await loadMessages(name, newest ? { after: newest.id } : {})
     if (route.params.name === name) addMessages(newer)

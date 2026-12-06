@@ -1,5 +1,6 @@
 import Channel from '#models/channel'
 import Message from '#models/message'
+import RuleException from '#exceptions/rule_exception'
 import MessageTransformer from '#transformers/message_transformer'
 import { messageValidator } from '#validators/channel'
 import { pushMessage } from '#services/push'
@@ -37,6 +38,10 @@ export default class MessagesController {
   // a message in a channel I am a member of (use case 3), @nickname of a member addresses it to them (use case 6)
   async store({ auth, params, request, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
+    // new messages are not pushed to an offline user (use case 9), so he cannot send any either
+    if (user.status === 'offline') {
+      throw new RuleException('You are offline, go online to send messages', { status: 403 })
+    }
     const channel = await Channel.findByNameOrFail(params.name)
     await channel.mustBeMember(user)
     const { text } = await request.validateUsing(messageValidator)
