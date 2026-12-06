@@ -27,5 +27,6 @@ export const channels = reactive([])
 // { id, channel, author, text, createdAt, mentions }
 export const messages = reactive([])
 
-// Users who are typing right now: { channel, nickName, draft }
+// Users who are typing right now in my channels, from the websocket
+// (services/typing.js): { channel, nickName, draft }
 export const typing = reactive([])

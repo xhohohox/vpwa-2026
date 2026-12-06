@@ -1,14 +1,18 @@
-// One websocket connection to the server. The server only pushes news over it
-// (backend/app/services/push.ts), all requests go over HTTP (services/api.js).
+// One websocket connection to the server. The server pushes news over it
+// (backend/app/services/push.ts) and I send what I am typing, all other
+// requests go over HTTP (services/api.js).
 // https://github.com/RomainLanz/socket
 import { reactive } from 'vue'
 import { Socket } from '@rlanz/socket/client'
 import { SERVER_URL, getToken } from '@/services/api.js'
 import { loadChannels } from '@/services/channels.js'
 import { receiveMessage } from '@/services/messages.js'
+import { receiveTyping } from '@/services/typing.js'
 import { currentUser } from '@/data/mock.js'
 
 let socket = null
+// my own channel users/<id>, only I can listen to it
+let mine = null
 
 export const connection = reactive({ count: 0 })
 
@@ -28,8 +32,9 @@ export async function connectSocket() {
     if (connection.count > 1) refresh()
   })
 
-  const mine = socket.channel(`users/${currentUser.id}`)
+  mine = socket.channel(`users/${currentUser.id}`)
   mine.listen('message', receiveMessage)
+  mine.listen('typing', receiveTyping)
 
   const updates = socket.channel('updates')
   updates.listen('refresh', refresh)
@@ -38,7 +43,14 @@ export async function connectSocket() {
   await Promise.all([mine.subscribe(), updates.subscribe()])
 }
 
+// The server passes my unsent text to the other members of the channel
+// (use case 11), an empty draft means I stopped typing
+export function sendTyping(channel, draft) {
+  if (mine?.active) mine.send('typing', { channel, draft })
+}
+
 export function disconnectSocket() {
   socket?.disconnect()
   socket = null
+  mine = null
 }
