@@ -21,3 +21,8 @@ export const nickNameValidator = vine.create({
 export const messageValidator = vine.create({
   text: vine.string().trim().minLength(1).maxLength(2000),
 })
+
+export const typingValidator = vine.create({
+  channel: vine.string(),
+  draft: vine.string().maxLength(2000),
+})

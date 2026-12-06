@@ -4,8 +4,8 @@ import { defineConfig } from '@rlanz/socket'
 import User from '#models/user'
 
 /**
- * Websockets (https://github.com/RomainLanz/socket). The server uses them only
- * to push news to the clients, see app/channels.
+ * Websockets (https://github.com/RomainLanz/socket). The server pushes news to
+ * the clients and receives what a user is typing (use case 11), see app/channels.
  */
 const socketConfig = defineConfig({
   websocket: {

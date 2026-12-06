@@ -164,7 +164,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import ChannelList from '@/components/ChannelList.vue'
@@ -176,20 +176,19 @@ import { runCommand, matchCommands } from '@/data/commands.js'
 import { nextChannelPath } from '@/data/channels.js'
 import { fuzzyMatch } from '@/utils/fuzzy.js'
 import { statusOptions } from '@/utils/status.js'
-import { startTypingSimulation } from '@/data/typingSimulation.js'
 import { logout, updateSettings } from '@/services/auth.js'
 import { loadChannels } from '@/services/channels.js'
 import { sendMessage, addMessages } from '@/services/messages.js'
+import { sendTyping } from '@/services/socket.js'
 import { errorText } from '@/services/api.js'
 
 const $q = useQuasar()
 const route = useRoute()
 const router = useRouter()
 
-onMounted(startTypingSimulation)
-
 // Invalidating token
 async function onLogout() {
+  stopTyping()
   await logout()
   router.push('/auth/login')
 }
@@ -326,6 +325,35 @@ watch(
   },
   { immediate: true }
 )
+
+// What I type goes to the other members of the open channel (use case 11).
+// A /command is not a message, so nobody sees it.
+let typingIn = null // the channel that got my unsent text last
+
+function stopTyping() {
+  if (typingIn) sendTyping(typingIn, '')
+  typingIn = null
+}
+
+watch(draft, text => {
+  const line = text.trim()
+  if (!line || line.startsWith('/')) {
+    stopTyping()
+    return
+  }
+  typingIn = route.params.name
+  sendTyping(typingIn, text)
+})
+
+// In another channel the old one no longer sees me typing
+watch(() => route.params.name, stopTyping)
+
+// The others forget a typist after 5 s without news (services/typing.js),
+// so a draft waiting in the command line is sent again
+const typingTimer = setInterval(() => {
+  if (typingIn) sendTyping(typingIn, draft.value)
+}, 2000)
+onUnmounted(() => clearInterval(typingTimer))
 
 // The command line: text starting with / is a command, anything else a message
 async function send() {
